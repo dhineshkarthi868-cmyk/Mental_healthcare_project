@@ -1,0 +1,14 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block title %}MindCare AI{% endblock %}</title>
+  <link rel="stylesheet" href="/static/css/authentication.css">
+  {% block styles %}{% endblock %}
+</head>
+<body class="auth-page">
+  <div class="ambient ambient-one"></div><div class="ambient ambient-two"></div>
+  {% block content %}{% endblock %}
+</body>
+</html>

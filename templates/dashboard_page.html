@@ -1,0 +1,165 @@
+{% extends "dashboard_layout.html" %}
+{% block dashboard_content %}
+<section class="page-intro page-{{ page }} dashboard-section">
+  {% if page == "daily-checkin" %}
+  <p class="eyebrow">Your daily reflection</p>
+  <h1>Daily Check-in</h1>
+  <p class="section-subtitle">Record how you feel, how you rested, and how you spent your time.</p>
+  <form id="checkin-form" class="checkin-page-card panel-card" data-csrf="{{ csrf_token }}">
+    <p id="today-checkin-status" class="page-status" aria-live="polite">Loading today's check-in…</p>
+    <fieldset class="mood-picker">
+      <legend>Mood <span class="optional-label">optional</span></legend>
+      <div class="mood-options">
+        <label><input type="radio" name="mood_rating" value="1"><span aria-hidden="true">😞</span><small>Very low</small></label>
+        <label><input type="radio" name="mood_rating" value="2"><span aria-hidden="true">🙁</span><small>Low</small></label>
+        <label><input type="radio" name="mood_rating" value="3"><span aria-hidden="true">😐</span><small>Okay</small></label>
+        <label><input type="radio" name="mood_rating" value="4"><span aria-hidden="true">🙂</span><small>Good</small></label>
+        <label><input type="radio" name="mood_rating" value="5"><span aria-hidden="true">😄</span><small>Great</small></label>
+      </div>
+    </fieldset>
+    <div class="checkin-fields">
+      <div class="field"><label for="sleep-hours">Sleep (hours)</label><input id="sleep-hours" name="sleep_hours" type="number" min="0" max="24" step="0.25" inputmode="decimal" placeholder="Optional"></div>
+      <div class="field"><label for="work-hours">Work / study (hours)</label><input id="work-hours" name="work_hours" type="number" min="0" max="24" step="0.25" inputmode="decimal" placeholder="Optional"></div>
+      <div class="field"><label for="social-hours">Social interaction (hours)</label><input id="social-hours" name="social_hours" type="number" min="0" max="24" step="0.25" inputmode="decimal" placeholder="Optional"></div>
+    </div>
+    <p id="checkin-message" class="auth-message" role="alert"></p>
+    <div class="form-actions"><button type="submit" class="accent-button"><span id="save-checkin-label">Save today's check-in</span><span class="button-loader"></span></button><a class="secondary-button" href="{{ url_for('dashboard') }}">Back to Overview</a></div>
+  </form>
+  {% elif page == "analytics" %}
+  <p class="eyebrow">Your data, at a glance</p>
+  <h1>Analytics</h1>
+  <p class="section-subtitle">Recent averages are calculated from your saved daily check-ins.</p>
+  <div id="analytics-content">
+    <section class="analytics-period">
+      <h2>Last 7 days</h2>
+      <div class="insight-grid">
+        <article class="summary-card"><span class="summary-kicker">AVERAGE MOOD</span><strong id="week-mood" class="insight-value">—</strong><small id="week-mood-note">Loading records…</small></article>
+        <article class="summary-card"><span class="summary-kicker">AVERAGE SLEEP</span><strong id="week-sleep" class="insight-value">—</strong><small id="week-sleep-note">Loading records…</small></article>
+        <article class="summary-card"><span class="summary-kicker">AVERAGE ACTIVITY</span><strong id="week-activity" class="insight-value">—</strong><small id="week-activity-note">Loading records…</small></article>
+      </div>
+    </section>
+    <section class="analytics-period">
+      <h2>Last 30 days</h2>
+      <div class="insight-grid">
+        <article class="summary-card"><span class="summary-kicker">AVERAGE MOOD</span><strong id="month-mood" class="insight-value">—</strong><small id="month-mood-note">Loading records…</small></article>
+        <article class="summary-card"><span class="summary-kicker">AVERAGE SLEEP</span><strong id="month-sleep" class="insight-value">—</strong><small id="month-sleep-note">Loading records…</small></article>
+        <article class="summary-card"><span class="summary-kicker">AVERAGE ACTIVITY</span><strong id="month-activity" class="insight-value">—</strong><small id="month-activity-note">Loading records…</small></article>
+      </div>
+    </section>
+    <section class="analytics-period">
+      <h2>Mood ratings</h2>
+      <div class="panel-card rating-summary">
+        <div><span>😞</span><strong id="rating-1">0</strong><small>Very low</small></div>
+        <div><span>🙁</span><strong id="rating-2">0</strong><small>Low</small></div>
+        <div><span>😐</span><strong id="rating-3">0</strong><small>Okay</small></div>
+        <div><span>🙂</span><strong id="rating-4">0</strong><small>Good</small></div>
+        <div><span>😄</span><strong id="rating-5">0</strong><small>Great</small></div>
+      </div>
+    </section>
+  </div>
+  <p id="analytics-empty" class="empty-state panel-card" hidden>No check-ins yet. Save a daily check-in to build your analytics.</p>
+  <p id="analytics-error" class="auth-message" role="alert"></p>
+  <a class="inline-link" href="{{ url_for('dashboard') }}#analytics">View the mood, sleep, and activity charts on Overview →</a>
+  {% elif page == "ai-prediction" %}
+  <p class="eyebrow">Personalized insights</p>
+  <h1>AI Prediction</h1>
+  <p class="section-subtitle">Forecasts will use your wellness history after the model is ready.</p>
+  <section id="ai-learning" class="ai-learning-page" data-csrf="{{ csrf_token }}" aria-labelledby="learning-title">
+    <article class="panel-card learning-overview">
+      <div class="learning-overview-copy">
+        <p class="eyebrow">Personal learning period</p>
+        <h2 id="learning-title">Building your wellness history</h2>
+        <p id="learning-message" class="section-subtitle">Loading your saved check-ins…</p>
+      </div>
+      <div class="learning-progress-display">
+        <div class="learning-label"><span>Valid mood records</span><strong id="learning-count">— / 60</strong></div>
+        <div class="progress-track"><span id="learning-progress"></span></div>
+        <small id="learning-remaining">Only valid mood records count toward learning.</small>
+      </div>
+      <div class="training-actions">
+        <span id="model-status" class="model-status-label" role="status">Model not evaluated</span>
+        <button id="train-model-button" class="accent-button" type="button" disabled>Collect 60 valid records</button>
+      </div>
+    </article>
+
+    <div class="learning-trends-grid">
+      <article class="panel-card learning-chart-card">
+        <h2>Historical mood trend</h2>
+        <p class="section-subtitle">Recorded ratings only; missing dates are not filled in.</p>
+        <div id="learning-mood-chart" class="learning-mood-chart" role="img" aria-label="Historical mood trend"></div>
+      </article>
+      <article class="panel-card learning-chart-card">
+        <h2>Sleep trend</h2>
+        <p class="section-subtitle">Recorded nightly sleep hours.</p>
+        <div id="learning-sleep-chart" class="learning-mood-chart" role="img" aria-label="Historical sleep trend"></div>
+      </article>
+      <article class="panel-card learning-chart-card">
+        <h2>Work / study trend</h2>
+        <p class="section-subtitle">Recorded daily work and study hours.</p>
+        <div id="learning-work-chart" class="learning-mood-chart" role="img" aria-label="Historical work and study trend"></div>
+      </article>
+      <article class="panel-card learning-chart-card">
+        <h2>Social interaction trend</h2>
+        <p class="section-subtitle">Recorded daily social hours.</p>
+        <div id="learning-social-chart" class="learning-mood-chart" role="img" aria-label="Historical social interaction trend"></div>
+      </article>
+    </div>
+    <div class="ai-learning-grid">
+      <article class="panel-card learning-statistics-card">
+        <h2>Historical patterns</h2>
+        <p class="section-subtitle">Descriptive summaries of saved records.</p>
+        <div id="learning-statistics" class="learning-statistics"></div>
+      </article>
+    </div>
+
+    <article id="prediction-card" class="panel-card prediction-card" hidden aria-labelledby="prediction-title">
+      <div>
+        <p class="eyebrow">Experimental estimate</p>
+        <h2 id="prediction-title">Next-day mood</h2>
+        <p id="prediction-status" class="section-subtitle"></p>
+      </div>
+      <div id="prediction-value" class="prediction-value" hidden></div>
+      <div id="prediction-details" class="prediction-details"></div>
+      <p class="prediction-limitations">This is not a diagnosis or clinical distress detector. Estimates may be wrong and are not a substitute for professional care.</p>
+    </article>
+
+    <article class="panel-card evaluation-card">
+      <div class="section-heading"><div><p class="eyebrow">Model quality</p><h2>Chronological evaluation</h2><p class="section-subtitle">Models must beat your historical-average baseline before activation.</p></div></div>
+      <div id="evaluation-summary" class="evaluation-summary">No model evaluation has been run.</div>
+    </article>
+
+    <section class="prediction-history-section" aria-labelledby="prediction-history-title">
+      <div class="section-heading"><div><p class="eyebrow">Saved estimates</p><h2 id="prediction-history-title">Prediction history</h2><p class="section-subtitle">Estimates are saved by target date and model version.</p></div></div>
+      <div class="table-card prediction-history-table">
+        <div class="table-scroll"><table><thead><tr><th scope="col">Target date</th><th scope="col">Estimated mood</th><th scope="col">Model</th><th scope="col">Version</th></tr></thead><tbody id="prediction-history"></tbody></table></div>
+        <p id="prediction-history-empty" class="empty-state">No predictions have been generated.</p>
+      </div>
+    </section>
+  </section>
+  {% elif page == "reports" %}
+  <p class="eyebrow">Your wellness history</p>
+  <h1>Reports</h1>
+  <p class="section-subtitle">Review and export your progress when reports become available.</p>
+  <section class="standalone-panel panel-card">
+    <span class="feature-icon" aria-hidden="true">▤</span>
+    <h2>Reports are not available yet</h2>
+    <p>Your check-in history remains available on Overview. Report generation will be added after the dashboard phase is complete.</p>
+    <a class="accent-button" href="{{ url_for('dashboard') }}">View check-in history</a>
+  </section>
+  {% elif page == "settings" %}
+  <p class="eyebrow">Your account</p>
+  <h1>Settings</h1>
+  <p class="section-subtitle">Manage your profile and account preferences.</p>
+  <section class="standalone-panel panel-card settings-panel">
+    <h2>Profile</h2>
+    <div class="settings-row"><span>Name</span><strong>{{ session.full_name }}</strong></div>
+    <p>Profile editing and preferences are not available yet.</p>
+  </section>
+  {% endif %}
+</section>
+{% endblock %}
+{% block page_scripts %}
+{% if page == "daily-checkin" %}<script src="/static/js/checkin.js" defer></script>
+{% elif page == "analytics" %}<script src="/static/js/analytics.js" defer></script>{% endif %}
+{% if page == "ai-prediction" %}<script src="/static/js/ai_prediction.js?v=1" defer></script>{% endif %}
+{% endblock %}

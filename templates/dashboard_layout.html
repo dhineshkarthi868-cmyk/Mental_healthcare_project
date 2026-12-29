@@ -1,0 +1,27 @@
+{% extends "auth_base.html" %}
+{% block title %}{{ page_title }} · MindCare AI{% endblock %}
+{% block styles %}<link rel="stylesheet" href="/static/css/dashboard.css?v=7">{% endblock %}
+{% block content %}
+<div class="dashboard-app">
+  <aside class="dashboard-sidebar" aria-label="Main navigation">
+    <a class="brand" href="/"><span class="brand-mark">M</span><span>MindCare <b>AI</b></span></a>
+    <nav class="dashboard-nav">
+      {% for item in nav_items %}
+      <a href="{{ item.href }}"{% if item.id == current_page %} aria-current="page"{% endif %}><span aria-hidden="true">{{ item.icon }}</span> {{ item.label }}</a>
+      {% endfor %}
+    </nav>
+    <button id="logout-button" class="sidebar-logout" type="button" data-csrf="{{ csrf_token }}"><span aria-hidden="true">↪</span> Logout</button>
+  </aside>
+
+  <main class="dashboard-main">
+    <header class="dashboard-topbar">
+      <span class="topbar-label">YOUR WELLNESS SPACE</span>
+      <div class="profile-chip"><span class="profile-avatar" aria-hidden="true">{{ session.full_name[:1]|upper }}</span><span>{{ session.full_name }}</span></div>
+    </header>
+    {% block dashboard_content %}{% endblock %}
+    <p id="dashboard-message" class="dashboard-message" role="status" aria-live="polite"></p>
+  </main>
+</div>
+<script src="/static/js/dashboard_common.js" defer></script>
+{% block page_scripts %}{% endblock %}
+{% endblock %}

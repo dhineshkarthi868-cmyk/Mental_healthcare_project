@@ -1,0 +1,23 @@
+{% extends "auth_base.html" %}
+{% block title %}Verify email{% endblock %}
+{% block content %}
+<section class="auth-card otp-card">
+  <a class="brand" href="/"><span class="brand-mark">M</span><span>MindCare <b>AI</b></span></a>
+  <div class="auth-heading"><p class="eyebrow">One last step</p><h1>Verify your email</h1><p>Enter the six-digit code sent to your email.</p></div>
+  <form id="verify-form" data-csrf="{{ csrf_token }}">
+    <div class="field"><label for="verification-email">Email address</label><input id="verification-email" name="email" type="email" value="{{ pending_email }}" autocomplete="email" required></div>
+    <div class="otp-inputs" aria-label="One-time password">
+      <input class="otp-box" inputmode="numeric" maxlength="1" aria-label="Digit 1">
+      <input class="otp-box" inputmode="numeric" maxlength="1" aria-label="Digit 2">
+      <input class="otp-box" inputmode="numeric" maxlength="1" aria-label="Digit 3">
+      <input class="otp-box" inputmode="numeric" maxlength="1" aria-label="Digit 4">
+      <input class="otp-box" inputmode="numeric" maxlength="1" aria-label="Digit 5">
+      <input class="otp-box" inputmode="numeric" maxlength="1" aria-label="Digit 6">
+    </div>
+    <div id="auth-message" class="auth-message" role="alert"></div>
+    <button class="primary-button" type="submit"><span>Verify account</span><span class="button-loader"></span></button>
+  </form>
+  <button id="resend-button" class="text-button" type="button" disabled>Resend code in <span id="countdown">60</span>s</button>
+</section>
+<script src="/static/js/verify_email.js"></script>
+{% endblock %}

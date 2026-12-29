@@ -1,0 +1,78 @@
+{% extends "dashboard_layout.html" %}
+{% block dashboard_content %}
+<section id="overview" class="dashboard-section overview-section" aria-labelledby="welcome-title">
+  <div class="welcome-copy">
+    <p class="eyebrow">A little care, every day</p>
+    <h1 id="welcome-title">Hello, {{ session.full_name }}</h1>
+    <p id="current-date" class="section-subtitle"></p>
+  </div>
+  <div class="welcome-status">
+    <div class="status-line"><span class="status-dot"></span><span id="checkin-status">Loading check-in status…</span></div>
+    <div class="learning-progress">
+      <div class="learning-label"><span>Learning progress</span><strong id="learning-progress-label">—</strong></div>
+      <div class="progress-track"><span id="learning-progress-bar"></span></div>
+      <small id="learning-progress-note">Loading learning status…</small>
+    </div>
+  </div>
+</section>
+
+<section class="summary-grid" aria-label="Today's wellness summary">
+  <article class="summary-card mood-summary">
+    <div class="summary-heading"><span class="summary-icon" aria-hidden="true">☼</span><span>MOOD</span><span class="summary-kicker">TODAY</span></div>
+    <div class="summary-main"><span id="mood-emoji" class="mood-emoji" aria-hidden="true">—</span><div><strong id="mood-rating">No rating</strong><small id="previous-mood">Previous: —</small></div></div>
+  </article>
+  <article class="summary-card sleep-summary">
+    <div class="summary-heading"><span class="summary-icon" aria-hidden="true">☾</span><span>SLEEP</span><span class="summary-kicker">LATEST</span></div>
+    <div class="summary-main"><strong id="sleep-latest" class="summary-number">—</strong><div><small id="sleep-average">Average: —</small><small id="sleep-trend">Trend: —</small></div></div>
+  </article>
+  <article class="summary-card activity-summary">
+    <div class="summary-heading"><span class="summary-icon" aria-hidden="true">⌁</span><span>ACTIVITY</span><span class="summary-kicker">TODAY</span></div>
+    <div class="activity-summary-values"><div><strong id="work-today">—</strong><small>Work / study</small></div><div><strong id="social-today">—</strong><small>Social hours</small></div></div>
+    <small id="activity-summary-note" class="summary-footnote">No activity recorded yet.</small>
+  </article>
+</section>
+
+<section class="checkin-callout" aria-labelledby="checkin-callout-title">
+  <div><p class="eyebrow">Pause and reflect</p><h2 id="checkin-callout-title">How are you doing today?</h2><p class="section-subtitle">A quick check-in helps you notice your patterns over time.</p></div>
+  <a class="accent-button" href="{{ url_for('dashboard_page', page='daily-checkin') }}">＋ <span id="checkin-button-label">Start daily check-in</span></a>
+</section>
+
+<section id="analytics" class="dashboard-section analytics-section" aria-labelledby="mood-section-title">
+  <div class="section-heading"><div><p class="eyebrow">Your patterns</p><h2 id="mood-section-title">Mood tracking</h2><p class="section-subtitle">Your recorded mood, over time.</p></div></div>
+  <div class="chart-grid">
+    <article class="chart-card"><h3>Daily mood trend</h3><p>Recent individual check-ins</p><div id="mood-daily-chart" class="chart-container"></div></article>
+    <article class="chart-card"><h3>Weekly mood overview</h3><p>Average rating by week</p><div id="mood-weekly-chart" class="chart-container"></div></article>
+    <article class="chart-card"><h3>Monthly mood overview</h3><p>Average rating by month</p><div id="mood-monthly-chart" class="chart-container"></div></article>
+    <article class="chart-card"><h3>Mood rating distribution</h3><p>Count of each recorded rating</p><div id="mood-distribution-chart" class="chart-container"></div></article>
+  </div>
+</section>
+
+<section class="dashboard-section analytics-section" aria-labelledby="sleep-section-title">
+  <div class="section-heading"><div><p class="eyebrow">Rest and recovery</p><h2 id="sleep-section-title">Sleep monitoring</h2><p class="section-subtitle">Sleep history and how it relates to your recorded mood.</p></div></div>
+  <div class="chart-grid">
+    <article class="chart-card"><h3>Weekly sleep history</h3><p>Latest recorded nights</p><div id="sleep-weekly-chart" class="chart-container"></div></article>
+    <article class="chart-card"><h3>Monthly sleep history</h3><p>Average hours by month</p><div id="sleep-monthly-chart" class="chart-container"></div></article>
+    <article class="chart-card chart-card-wide"><h3>Sleep versus mood</h3><p>Each point is a day with both values recorded</p><div id="sleep-mood-chart" class="chart-container"></div></article>
+  </div>
+</section>
+
+<section class="dashboard-section analytics-section" aria-labelledby="activity-section-title">
+  <div class="section-heading"><div><p class="eyebrow">Life in balance</p><h2 id="activity-section-title">Activity tracking</h2><p class="section-subtitle">Time spent working or studying and connecting with others.</p></div></div>
+  <div class="activity-today panel-card"><div><h3>Today's activity summary</h3><p id="activity-daily-summary">No activity recorded yet.</p></div></div>
+  <div class="chart-grid">
+    <article class="chart-card"><h3>Work / study hours</h3><p>Daily recorded hours</p><div id="work-daily-chart" class="chart-container"></div></article>
+    <article class="chart-card"><h3>Social interaction hours</h3><p>Daily recorded hours</p><div id="social-daily-chart" class="chart-container"></div></article>
+    <article class="chart-card"><h3>Weekly activity trends</h3><p>Average recorded hours by week</p><div id="activity-weekly-chart" class="chart-container"></div></article>
+    <article class="chart-card"><h3>Monthly activity trends</h3><p>Average recorded hours by month</p><div id="activity-monthly-chart" class="chart-container"></div></article>
+  </div>
+</section>
+
+<section class="dashboard-section" aria-labelledby="recent-title">
+  <div class="section-heading"><div><p class="eyebrow">Your history</p><h2 id="recent-title">Recent check-ins</h2><p class="section-subtitle">Your latest seven daily records.</p></div></div>
+  <div class="table-card">
+    <div class="table-scroll"><table><thead><tr><th scope="col">Date</th><th scope="col">Mood</th><th scope="col">Sleep</th><th scope="col">Work / study</th><th scope="col">Social</th><th scope="col"><span class="visually-hidden">Actions</span></th></tr></thead><tbody id="recent-checkins"></tbody></table></div>
+    <p id="history-empty" class="empty-state">No check-ins yet. Your saved history will appear here.</p>
+  </div>
+</section>
+{% endblock %}
+{% block page_scripts %}<script src="/static/js/dashboard.js?v=4" defer></script>{% endblock %}
